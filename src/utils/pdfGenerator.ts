@@ -34,7 +34,7 @@ export const generateATSPDF = (data: any, lang: 'es' | 'en') => {
   y += 6;
 
   // Clickable Shortened Links (Centered)
-  const portfolioUrl = 'https://jeison-molina-portafolio.vercel.app';
+  const portfolioUrl = 'https://portafolio.markivo.site';
   const linkedinUrl = 'https://www.linkedin.com/in/jeison-molina12/';
   const githubUrl = 'https://github.com/jeisonMolina21';
 
