@@ -1,0 +1,307 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import {
+  AGENTS,
+  AGENT_ORDER,
+  ARCHIVE_REPOS,
+  PROJECT_FILTERS,
+  PROJECTS,
+  SITE_META,
+} from '../../data/portfolio';
+
+const initialAgent = AGENTS.orchestrator;
+---
+
+<PortfolioLayout
+  title="Proyectos | Jeison Molina"
+  description="Todos los proyectos y repositorios reales de Jeison Molina: Marketify, CoreCredential, Guamal (Villa MCJ), Kairós y arquitectura n8n con Ollama local."
+  canonicalPath="/proyectos"
+  activePage="projects"
+  preloadImage="/marketify-hero.webp"
+>
+  <!-- Direct Directory Opening (zero filler marketing banner) -->
+  <section class="page-top">
+    <div class="shell">
+      <div class="projects-head">
+        <div>
+          <h1 class="page-title">Todos los proyectos</h1>
+          <p class="section-lead section-lead--spaced">
+            Aplicaciones, automatizaciones e infraestructura real publicada en github.com/jeisonMolina21.
+          </p>
+        </div>
+
+        <div
+          id="project-filter-control"
+          class="seg-control"
+          role="tablist"
+          aria-label="Filtrar proyectos"
+        >
+          <div class="seg-pill" aria-hidden="true"></div>
+          <div class="seg-track">
+            {PROJECT_FILTERS.map((filter, idx) => (
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                data-value={filter.key}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
+              >
+                {filter.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div id="editorial-grid" class="editorial-grid">
+        {PROJECTS.map((project, idx) => {
+          const primaryImage = project.images[0];
+          const cardModifier = project.featured
+            ? 'story-card--featured'
+            : project.span === 'wide'
+              ? 'story-card--wide'
+              : 'story-card--narrow';
+          return (
+            <article
+              class:list={['story-card', cardModifier]}
+              data-category={project.category}
+              data-project-card={project.id}
+              data-reveal={idx > 0 ? true : undefined}
+              data-reveal-delay={idx > 0 && idx % 2 === 1 ? '1' : undefined}
+            >
+              <button
+                type="button"
+                class:list={[
+                  'story-media-wrap',
+                  { 'story-media-wrap--light': primaryImage.surface === 'light' },
+                ]}
+                data-open-project={project.id}
+                aria-label={`Ver caso de estudio de ${project.title}`}
+              >
+                <picture>
+                  <source srcset={primaryImage.webp} type="image/webp" data-card-webp={project.id} />
+                  <img
+                    src={primaryImage.fallback}
+                    alt={primaryImage.alt}
+                    width={primaryImage.width}
+                    height={primaryImage.height}
+                    fetchpriority={idx === 0 ? 'high' : undefined}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    data-card-img={project.id}
+                    data-fallback={primaryImage.fallback}
+                  />
+                </picture>
+              </button>
+
+              <div class="story-meta">
+                <div class="story-top">
+                  <div class="story-title-group">
+                    <h2 class="story-title">{project.title}</h2>
+                    <span class="story-category">{project.categoryLabel}</span>
+                  </div>
+
+                  {project.images.length > 1 && (
+                    <div
+                      class="seg-control"
+                      role="tablist"
+                      aria-label={`Cambiar vista de ${project.title}`}
+                      data-card-view-control={project.id}
+                    >
+                      <div class="seg-pill" aria-hidden="true"></div>
+                      <div class="seg-track">
+                        {project.images.map((img, imgIdx) => (
+                          <button
+                            type="button"
+                            role="tab"
+                            class="seg-btn"
+                            data-value={String(imgIdx)}
+                            aria-selected={imgIdx === 0 ? 'true' : 'false'}
+                            tabindex={imgIdx === 0 ? 0 : -1}
+                          >
+                            {img.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <p class="story-tagline">{project.tagline}</p>
+
+                <div class="story-footer">
+                  <span class="story-stack">{project.stackLine}</span>
+                  <div class="story-actions">
+                    {project.repos.slice(0, 2).map((repo) => (
+                      <a
+                        href={repo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-link"
+                      >
+                        {repo.label} ↗
+                      </a>
+                    ))}
+                    <button
+                      type="button"
+                      class="story-open-btn"
+                      data-open-project={project.id}
+                    >
+                      Ver caso →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive n8n & Homeserver Workbench -->
+  <section id="arquitectura" class="section-block">
+    <div class="shell">
+      <div class="section-head" data-reveal>
+        <h2 class="section-title">Arquitectura n8n y homeserver local</h2>
+        <p class="section-lead">
+          Flujos desplegados con Docker Compose, PostgreSQL, Ollama CPU y Cloudflare Tunnel.
+        </p>
+      </div>
+
+      <div class="workbench" data-reveal data-reveal-delay="1">
+        <div class="workbench-bar">
+          <div
+            id="agent-control"
+            class="seg-control"
+            role="tablist"
+            aria-label="Seleccionar flujo"
+          >
+            <div class="seg-pill" aria-hidden="true"></div>
+            <div class="seg-track">
+              {AGENT_ORDER.map((key, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="seg-btn"
+                  data-value={key}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  tabindex={idx === 0 ? 0 : -1}
+                >
+                  {AGENTS[key].tabLabel}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button id="simulate-btn" type="button" class="btn-secondary btn-compact">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <span>Ejecutar recorrido</span>
+          </button>
+        </div>
+
+        <div class="pipeline-strip" aria-label="Etapas del flujo">
+          <div id="pipeline-nodes" class="pipeline-row">
+            {initialAgent.nodes.map((node, idx) => (
+              <>
+                <div class="pipeline-node" data-step={idx}>
+                  <span class="pipeline-stage">{node.stage}</span>
+                  <div class="pipeline-title">{node.title}</div>
+                  <div class="pipeline-sub">{node.sub}</div>
+                </div>
+                {idx < initialAgent.nodes.length - 1 && (
+                  <div class="pipeline-arrow" data-arrow={idx} aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                )}
+              </>
+            ))}
+          </div>
+        </div>
+
+        <div class="workbench-body">
+          <div class="workbench-info">
+            <div>
+              <h3 id="agent-title">{initialAgent.title}</h3>
+              <p id="agent-summary">{initialAgent.summary}</p>
+            </div>
+
+            <div id="agent-stats" class="workbench-stats">
+              {initialAgent.stats.map((stat) => (
+                <div>
+                  <span class="w-stat-label">{stat.label}</span>
+                  <span class="w-stat-value tabular">{stat.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="workbench-code">
+            <div class="code-header">
+              <span id="agent-filename" class="code-filename">{initialAgent.filename}</span>
+              <button id="copy-json-btn" type="button" class="code-copy-btn">Copiar</button>
+            </div>
+            <pre class="code-pre"><code id="agent-code">{initialAgent.payload}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Verified GitHub Repositories Ledger -->
+  <section id="repos" class="section-block">
+    <div class="shell">
+      <div class="section-head" data-reveal>
+        <h2 class="section-title">Índice de repositorios</h2>
+        <p class="section-lead">
+          Todos los repositorios públicos agrupados por proyecto en github.com/jeisonMolina21.
+        </p>
+      </div>
+
+      <div class="repo-ledger" data-reveal data-reveal-delay="1">
+        {ARCHIVE_REPOS.map((repo) => (
+          <div class="repo-row">
+            <span class="repo-name">{repo.name}</span>
+            <span class="repo-summary">{repo.summary}</span>
+            <span class="repo-lang">{repo.language}</span>
+            <div class="repo-links">
+              {repo.links.map((link) => (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing CTA back to contact -->
+  <section class="section-block">
+    <div class="shell">
+      <div class="contact-block" data-reveal>
+        <h2 class="section-title">¿Tienes un proyecto en mente?</h2>
+        <p class="contact-desc">
+          Escríbeme o vuelve al inicio para revisar mi perfil completo y canales directos.
+        </p>
+        <div class="contact-cta-row">
+          <a href="/#contacto" class="btn-primary">Ir a contacto</a>
+          <a href={`mailto:${SITE_META.email}`} class="text-link contact-email-btn">
+            {SITE_META.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</PortfolioLayout>

@@ -1,0 +1,156 @@
+/* Design tokens: precision architectural palette, 2 fonts, 3-size body scale, Emil motion curves */
+
+:root {
+  color-scheme: dark;
+
+  /* Dark theme (default) */
+  --bg: #090a0c;
+  --surface: #111317;
+  --surface-elevated: #171a20;
+  --surface-hover: #1d2129;
+  --surface-code: #0c0d10;
+  --header-scrolled: rgba(9, 10, 12, 0.78);
+  --bar-bg: rgba(11, 12, 16, 0.86);
+  --scrim: rgba(4, 5, 7, 0.72);
+  --portrait-well: #ebedf2;
+
+  --ink: #f2f3f5;
+  --ink-muted: #a1a8b5;
+  --ink-subtle: #8b92a1;
+  --ink-inverse: #090a0c;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-focus: #4b9bff;
+
+  --accent-fullstack: #4b9bff;
+  --accent-automation: #22c58b;
+  --accent-helpdesk: #e5a530;
+
+  --role-color: var(--accent-fullstack);
+  --role-ink: #06101c;
+  --role-soft: rgba(75, 155, 255, 0.12);
+
+  /* Code syntax (strictly inside JSON/YAML payload inspector) */
+  --syn-key: #7cc4ff;
+  --syn-str: #86e0b8;
+  --syn-num: #f5be62;
+
+  /* Typography: max 2 families, strict 3-size body discipline */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-display: clamp(2.55rem, 6.2vw, 5.1rem);
+  --text-metric: clamp(2.25rem, 4.2vw, 3.35rem);
+  --text-heading: clamp(1.625rem, 2.8vw, 2.25rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 999px;
+
+  /* Spacing & Layout */
+  --container: 1120px;
+  --header-h: 64px;
+  --thumb-h: 64px;
+  --section-gap: clamp(4.5rem, 9vw, 7.5rem);
+
+  /* Motion: Emil Kowalski custom curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 180ms;
+  --dur-ui: 240ms;
+  --dur-sheet: 360ms;
+
+  /* Shadows */
+  --shadow-sheet: 0 28px 80px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #fafafb;
+  --surface: #ffffff;
+  --surface-elevated: #f1f3f6;
+  --surface-hover: #e8ecf1;
+  --surface-code: #12141a;
+  --header-scrolled: rgba(250, 250, 251, 0.82);
+  --bar-bg: rgba(250, 250, 251, 0.9);
+  --scrim: rgba(15, 18, 25, 0.44);
+  --portrait-well: #f2f4f7;
+
+  --ink: #14161a;
+  --ink-muted: #4b5262;
+  --ink-subtle: #5c6475;
+  --ink-inverse: #ffffff;
+
+  --line: rgba(20, 22, 26, 0.1);
+  --line-strong: rgba(20, 22, 26, 0.18);
+  --line-focus: #0b5fd6;
+
+  --accent-fullstack: #0b5fd6;
+  --accent-automation: #047857;
+  --accent-helpdesk: #b45309;
+
+  --role-color: var(--accent-fullstack);
+  --role-ink: #ffffff;
+  --role-soft: rgba(11, 95, 214, 0.08);
+
+  --shadow-sheet: 0 28px 80px rgba(15, 18, 25, 0.18);
+  --shadow-float: 0 10px 30px rgba(15, 18, 25, 0.12);
+}
+
+html[data-role='fullstack'] {
+  --role-color: var(--accent-fullstack);
+  --role-soft: color-mix(in srgb, var(--accent-fullstack) 12%, transparent);
+  --line-focus: var(--accent-fullstack);
+}
+html[data-role='automation'] {
+  --role-color: var(--accent-automation);
+  --role-soft: color-mix(in srgb, var(--accent-automation) 12%, transparent);
+  --line-focus: var(--accent-automation);
+}
+html[data-role='helpdesk'] {
+  --role-color: var(--accent-helpdesk);
+  --role-soft: color-mix(in srgb, var(--accent-helpdesk) 14%, transparent);
+  --line-focus: var(--accent-helpdesk);
+}
+
+/* Reduced transparency (Apple material accessibility) */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --header-scrolled: #090a0c;
+    --bar-bg: #111317;
+  }
+  html[data-theme='light'] {
+    --header-scrolled: #fafafb;
+    --bar-bg: #ffffff;
+  }
+  .site-header,
+  .thumb-bar,
+  .ai-fab,
+  .toast,
+  .sheet-scrim {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Higher contrast preference */
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(255, 255, 255, 0.28);
+    --line-strong: rgba(255, 255, 255, 0.48);
+  }
+  html[data-theme='light'] {
+    --line: rgba(20, 22, 26, 0.28);
+    --line-strong: rgba(20, 22, 26, 0.48);
+  }
+}
