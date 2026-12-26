@@ -1,29 +1,15 @@
-name: Deploy Portafolio Frontend
+name: Deploy Portafolio Frontend (Info)
 
+# Auto-deploy on push to main runs directly on the homeserver via systemd:
+#   homeserver-git-sync.timer -> /opt/homeserver/scripts/git-sync.sh -> deploy.sh portafolio-front
+# Self-hosted .NET runner was disabled after libcoreclr crashes on this host.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
-  deploy:
-    name: Despliegue en Homeserver
-    runs-on: self-hosted
+  info:
+    runs-on: ubuntu-latest
     steps:
-      - name: Actualizar código y reiniciar contenedor
-        run: |
-          echo "=============================================="
-          echo "🚀 Desplegando Portafolio Frontend..."
-          echo "=============================================="
-          cd /home/jm/production/portfolio
-          
-          # Actualizar repositorio en frontend
-          echo "📥 Descargando últimos cambios de main..."
-          git -C frontend pull origin main
-          
-          # Reconstruir contenedor Docker sin afectar otros servicios
-          echo "🐳 Reconstruyendo portfolio_frontend_prod..."
-          docker compose up -d --build --no-deps portfolio-frontend
-          
-          echo "✅ Despliegue completado con éxito!"
+      - run: echo "Auto-deploy runs on homeserver via homeserver-git-sync.timer (every 60s)."
