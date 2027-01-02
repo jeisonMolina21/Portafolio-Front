@@ -1,0 +1,345 @@
+/**
+ * @fileoverview Hero editorial con profundidad en capas (tipografía monumental detrás del
+ * retrato recortado centrado, sin split 50/50) y parallax GPU progresivo al hacer scroll.
+ */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  width: 100%;
+  max-width: 100%;
+  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  overflow: clip;
+  background: var(--bg);
+}
+
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 50% 42%,
+      color-mix(in srgb, var(--role-color) 20%, transparent) 0%,
+      color-mix(in srgb, var(--role-color) 5%, transparent) 48%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 70% 40% at 50% 100%,
+      var(--bg) 15%,
+      transparent 75%
+    );
+}
+html[data-theme='light'] .hero-ambient {
+  background:
+    radial-gradient(
+      ellipse 60% 54% at 50% 40%,
+      color-mix(in srgb, var(--role-color) 11%, transparent) 0%,
+      rgba(255, 255, 255, 0.72) 52%,
+      transparent 78%
+    ),
+    linear-gradient(180deg, #eff2f8 0%, #f6f7fa 68%, var(--bg) 100%);
+}
+
+.hero-ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/noise.svg');
+  background-size: 180px 180px;
+  opacity: 0.032;
+  pointer-events: none;
+}
+
+.hero-stage {
+  position: relative;
+  grid-row: 1 / 3;
+  grid-column: 1;
+  width: 100%;
+  max-width: var(--container-wide);
+  min-width: 0;
+  min-height: calc(100svh - var(--header-h) - env(safe-area-inset-top, 0px));
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 3.5vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+}
+
+/* Capa 1: Wordmark monumental detrás del sujeto */
+.hero-display-wrap {
+  position: absolute;
+  inset-inline: clamp(0.75rem, 3vw, 2.5rem);
+  top: clamp(1.25rem, 7vh, 5.25rem);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hero-name {
+  font-size: var(--text-display);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 100%;
+  animation: heroEnter 420ms var(--ease-out) both;
+}
+html[data-theme='dark'] .hero-name,
+:root:not([data-theme='light']) .hero-name {
+  color: rgba(243, 244, 246, 0.94);
+}
+
+/* Capa 2: Retrato recortado transparente con oclusión natural */
+.hero-portrait-figure {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: min(92vw, 760px);
+  padding-top: clamp(3.5rem, 11vh, 7.5rem);
+  pointer-events: none;
+}
+
+.hero-cutout-img {
+  width: auto;
+  height: clamp(360px, 66svh, 760px);
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  animation: heroPortraitEnter 480ms var(--ease-out) 40ms both;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.18) 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.18) 95%,
+    transparent 100%
+  );
+}
+
+@media (max-width: 759px) {
+  .hero {
+    min-height: auto;
+    grid-template-rows: auto auto;
+  }
+  .hero-stage {
+    grid-row: 1;
+    min-height: 0;
+    padding-top: 0.75rem;
+    padding-inline: 1rem;
+  }
+  .hero-display-wrap {
+    inset-inline: 0.75rem;
+    top: 0.75rem;
+  }
+  .hero-name {
+    font-size: clamp(2.45rem, 11.2vw, 3.45rem);
+    line-height: 0.94;
+  }
+  .hero-portrait-figure {
+    padding-top: clamp(3.6rem, 15vw, 4.75rem);
+  }
+  .hero-cutout-img {
+    height: clamp(250px, 42svh, 340px);
+  }
+  .hero-horizon-fade {
+    height: 96px;
+  }
+  .hero-footer-bar {
+    grid-row: 2;
+    padding: 0.5rem 1.15rem 1.75rem;
+    gap: 0.95rem;
+  }
+  .hero-cta-row {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .hero-cta-row > .btn-primary {
+    width: 100%;
+    max-width: 340px;
+  }
+}
+
+/* Scrim sutil en el borde inferior para garantizar contraste AA en CTA y copy */
+.hero-horizon-fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(220px, 38vh, 360px);
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bg) 28%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+/* Capa 3: Copy conciso + acción primaria + acceso rápido a CV por perfil */
+.hero-footer-bar {
+  position: relative;
+  z-index: 4;
+  grid-row: 2;
+  grid-column: 1;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 2.25rem) clamp(1.75rem, 4vh, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem;
+  animation: heroEnter 420ms var(--ease-out) 80ms both;
+}
+
+.hero-desc {
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: 52ch;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.cv-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-elevated) 90%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--inner-sheen);
+}
+
+.cv-picker-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+.cv-picker-btn:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .cv-picker-btn:hover {
+    color: var(--ink);
+    background: var(--surface-hover);
+  }
+}
+
+@media (max-width: 759px) {
+  .cv-picker {
+    width: 100%;
+    max-width: 340px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: var(--radius-lg);
+    padding: 5px;
+    gap: 4px;
+  }
+  .cv-picker-btn {
+    width: 100%;
+    padding-inline: 0.5rem;
+  }
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--ink-subtle);
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroPortraitEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Parallax sutil en wrappers independientes para no chocar con la entrada de los hijos */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-display-wrap {
+      animation: heroTextParallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0svh 90svh;
+    }
+    .hero-portrait-figure {
+      animation: heroPortraitParallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0svh 90svh;
+    }
+  }
+}
+
+@keyframes heroTextParallax {
+  to {
+    transform: translateY(52px);
+    opacity: 0.28;
+  }
+}
+
+@keyframes heroPortraitParallax {
+  to {
+    transform: translateY(-28px) scale(1.025);
+  }
+}

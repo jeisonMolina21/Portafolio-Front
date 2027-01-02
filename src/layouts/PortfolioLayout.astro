@@ -1,78 +1,165 @@
 ---
+/**
+ * Layout principal del portafolio público (Astro 6 SSG + ClientRouter).
+ * Centraliza CSS modular, SEO técnico/GEO, JSON-LD desde el bundle PostgreSQL
+ * y bootstrap JSON para sincronización runtime sin duplicar datos en JS cliente.
+ */
+import { ClientRouter } from 'astro:transitions';
 import '../styles/portfolio/tokens.css';
 import '../styles/portfolio/base.css';
+import '../styles/portfolio/layout.css';
+import '../styles/portfolio/hero.css';
+import '../styles/portfolio/projects.css';
+import '../styles/portfolio/workbench.css';
+import '../styles/portfolio/sheets.css';
 import '../styles/portfolio/sections.css';
 
-import { PROJECTS, ROLE_ORDER, ROLES, SITE_META } from '../data/portfolio';
+import { ROLE_ORDER, ROLES } from '../data/portfolio';
+import {
+  fetchPortfolioData,
+  resolveApiBaseUrl,
+  type PortfolioBundle,
+} from '../services/portfolioApi';
 
 interface Props {
+  bundle?: PortfolioBundle;
   title?: string;
   description?: string;
   canonicalPath?: string;
-  activePage: 'home' | 'projects';
+  activePage: 'home' | 'projects' | 'case';
   preloadImage?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  extraJsonLd?: Record<string, unknown>[];
 }
 
+const resolvedBundle = Astro.props.bundle ?? (await fetchPortfolioData());
+const { site, projects } = resolvedBundle;
+const apiBaseUrl = resolveApiBaseUrl(import.meta.env.PUBLIC_API_URL);
+
 const {
-  title = SITE_META.title,
-  description = SITE_META.description,
+  title = site.title,
+  description = site.description,
   canonicalPath = '/',
   activePage,
   preloadImage,
+  ogImage = site.ogImage,
+  ogImageAlt = 'Portafolio de Jeison Molina, desarrollador Fullstack y automatización IA en Bogotá',
+  ogType = 'website',
+  extraJsonLd = [],
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, SITE_META.url).toString();
+const canonicalUrl = new URL(canonicalPath, site.url).toString();
+const absoluteOgImage = new URL(ogImage, site.url).toString();
 const homePrefix = activePage === 'home' ? '' : '/';
+const safeBootstrapJson = JSON.stringify(resolvedBundle).replace(/</g, '\\u003c');
+
+const personNode = {
+  '@type': 'Person',
+  '@id': `${site.url}/#person`,
+  name: site.name,
+  url: `${site.url}/`,
+  image: site.ogImage,
+  email: `mailto:${site.email}`,
+  telephone: site.phone,
+  jobTitle: 'Desarrollador Fullstack y Especialista en Automatización IA',
+  description: site.description,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Bogotá',
+    addressRegion: 'Cundinamarca',
+    addressCountry: 'CO',
+  },
+  sameAs: [site.linkedin, site.github],
+  knowsAbout: [
+    'React 19',
+    'Astro',
+    'TypeScript',
+    'Node.js',
+    'Fastify 5',
+    'Python',
+    'Pandas',
+    'ETL',
+    'n8n',
+    'Ollama',
+    'PostgreSQL',
+    'MySQL',
+    'Docker',
+    'Ubuntu Server',
+    'Cloudflare Tunnel',
+    'Microsoft 365',
+    'Microsoft Graph API',
+  ],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'Corporación Unificada Nacional (CUN)' },
+    { '@type': 'EducationalOrganization', name: 'Servicio Nacional de Aprendizaje (SENA)' },
+  ],
+};
+
+const baseGraph: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': `${site.url}/#website`,
+    name: site.name,
+    url: `${site.url}/`,
+    inLanguage: 'es-CO',
+    description: site.description,
+    publisher: { '@id': `${site.url}/#person` },
+  },
+  personNode,
+];
+
+if (activePage === 'home') {
+  baseGraph.push({
+    '@type': 'ProfilePage',
+    url: `${site.url}/`,
+    inLanguage: 'es-CO',
+    dateModified: site.lastModified,
+    mainEntity: { '@id': `${site.url}/#person` },
+  });
+}
+
+if (activePage === 'projects') {
+  baseGraph.push(
+    {
+      '@type': 'CollectionPage',
+      name: `Proyectos de ${site.name}`,
+      url: `${site.url}/proyectos`,
+      inLanguage: 'es-CO',
+      isPartOf: { '@id': `${site.url}/#website` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${site.url}/` },
+        { '@type': 'ListItem', position: 2, name: 'Proyectos', item: `${site.url}/proyectos` },
+      ],
+    },
+    {
+      '@type': 'ItemList',
+      name: `Proyectos publicados de ${site.name}`,
+      itemListElement: projects.map((project, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        url: `${site.url}/proyectos/${project.slug}`,
+        item: {
+          '@type': 'SoftwareApplication',
+          name: project.title,
+          description: project.seoDescription,
+          applicationCategory: project.categoryLabel,
+          url: `${site.url}/proyectos/${project.slug}`,
+          codeRepository: project.repos[0]?.url ?? site.github,
+          author: { '@id': `${site.url}/#person` },
+        },
+      })),
+    }
+  );
+}
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      name: SITE_META.name,
-      url: SITE_META.url,
-      inLanguage: 'es-CO',
-      description: SITE_META.description,
-    },
-    {
-      '@type': 'Person',
-      name: SITE_META.name,
-      url: SITE_META.url,
-      image: SITE_META.ogImage,
-      email: `mailto:${SITE_META.email}`,
-      jobTitle: 'Desarrollador Fullstack y Especialista en Automatización IA',
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Bogotá',
-        addressCountry: 'CO',
-      },
-      sameAs: [SITE_META.linkedin, SITE_META.github],
-      alumniOf: [
-        { '@type': 'CollegeOrUniversity', name: 'Corporación Unificada Nacional (CUN)' },
-        { '@type': 'EducationalOrganization', name: 'Servicio Nacional de Aprendizaje (SENA)' },
-      ],
-    },
-    ...(activePage === 'projects'
-      ? [
-          {
-            '@type': 'ItemList',
-            name: 'Todos los proyectos de Jeison Molina',
-            itemListElement: PROJECTS.map((project, idx) => ({
-              '@type': 'ListItem',
-              position: idx + 1,
-              item: {
-                '@type': 'SoftwareApplication',
-                name: project.title,
-                description: project.tagline,
-                applicationCategory: project.categoryLabel,
-                url: project.repos[0]?.url ?? SITE_META.github,
-                author: { '@type': 'Person', name: SITE_META.name },
-              },
-            })),
-          },
-        ]
-      : []),
-  ],
+  '@graph': [...baseGraph, ...extraJsonLd],
 };
 ---
 
@@ -85,23 +172,33 @@ const jsonLd = {
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090a0c" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07080a" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7fa" />
+    <meta name="portfolio-api-base" content={apiBaseUrl} />
 
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
     <!-- OpenGraph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="es_CO" />
-    <meta property="og:site_name" content={SITE_META.name} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={SITE_META.ogImage} />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -109,13 +206,14 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={SITE_META.ogImage} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {preloadImage && (
       <link rel="preload" as="image" type="image/webp" href={preloadImage} fetchpriority="high" />
     )}
 
-    <!-- Fonts: 2 families max (Plus Jakarta Sans + JetBrains Mono only in code pane) -->
+    <!-- Fuentes: máximo 2 familias -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -123,10 +221,10 @@ const jsonLd = {
       rel="stylesheet"
     />
 
-    <!-- Structured Data -->
+    <!-- Datos estructurados Schema.org -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
-    <!-- Prevent theme flash before first paint -->
+    <!-- Evita parpadeo de tema antes del primer paint -->
     <script is:inline>
       (() => {
         try {
@@ -139,27 +237,28 @@ const jsonLd = {
         } catch {}
       })();
     </script>
+
+    <ClientRouter />
   </head>
 
   <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <div class="scroll-sentinel" aria-hidden="true"></div>
 
-    <!-- Single-line translucent header -->
     <header class="site-header">
       <div class="header-inner">
         <a href={activePage === 'home' ? '#inicio' : '/'} class="brand-wordmark">
-          <span>Jeison Molina</span>
+          <span>{site.name}</span>
         </a>
 
         <nav aria-label="Navegación principal">
           <ul class="header-nav">
-            <li><a href={`${homePrefix}#sobre-mi`}>Sobre mí</a></li>
+            <li><a href={`${homePrefix}#sobre-mi`}>Trayectoria</a></li>
             <li>
               <a
                 href="/proyectos"
-                aria-current={activePage === 'projects' ? 'page' : undefined}
-                class:list={[{ 'is-current': activePage === 'projects' }]}
+                aria-current={activePage === 'projects' || activePage === 'case' ? 'page' : undefined}
+                class:list={[{ 'is-current': activePage === 'projects' || activePage === 'case' }]}
               >
                 Proyectos
               </a>
@@ -184,7 +283,7 @@ const jsonLd = {
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
           </button>
-          <a href={`${homePrefix}#contacto`} class="btn-primary btn-compact">Contactar</a>
+          <a href={`${homePrefix}#contacto`} class="btn-primary header-cta">Contactar</a>
         </div>
       </div>
     </header>
@@ -195,81 +294,12 @@ const jsonLd = {
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>© 2026 Jeison Molina</span>
-        <span>Bogotá, Colombia · {SITE_META.host}</span>
+        <span>© {site.currentYear} {site.name}</span>
+        <span>{site.location} · {site.host}</span>
       </div>
     </footer>
 
-    <!-- Shared Case-Study Drag Sheet -->
-    <div
-      id="project-sheet"
-      class="sheet-scrim"
-      role="dialog"
-      aria-modal="true"
-      aria-hidden="true"
-      aria-labelledby="sheet-title"
-    >
-      <div class="sheet-panel">
-        <div class="sheet-drag-zone" aria-hidden="true">
-          <span class="drag-handle"></span>
-        </div>
-
-        <div class="sheet-header">
-          <div>
-            <span id="sheet-kicker" class="sheet-kicker">Fullstack</span>
-            <h2 id="sheet-title" class="sheet-title">Proyecto</h2>
-          </div>
-          <button
-            type="button"
-            class="icon-btn"
-            data-close-sheet
-            aria-label="Cerrar caso de estudio"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-
-        <div class="sheet-body">
-          <div id="sheet-media" class="sheet-media">
-            <picture>
-              <source id="sheet-img-webp" srcset="/marketify-hero.webp" type="image/webp" />
-              <img
-                id="sheet-img"
-                src="/marketify-hero.jpg"
-                alt="Vista previa del proyecto"
-                width="1280"
-                height="714"
-              />
-            </picture>
-          </div>
-
-          <div id="sheet-gallery-tabs" class="sheet-gallery-tabs" hidden></div>
-
-          <div class="sheet-facts">
-            <div class="sheet-fact">
-              <h3>Problema</h3>
-              <p id="sheet-problem"></p>
-            </div>
-            <div class="sheet-fact">
-              <h3>Arquitectura</h3>
-              <p id="sheet-solution"></p>
-            </div>
-            <div class="sheet-fact">
-              <h3>Resultado</h3>
-              <p id="sheet-outcome"></p>
-            </div>
-          </div>
-
-          <p id="sheet-stack" class="sheet-stack"></p>
-          <div id="sheet-actions" class="sheet-actions"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Shared CV Viewer Sheet (Resumen HTML + PDF lazy-load) -->
+    <!-- Visor compartido de CV ATS (resumen instantáneo + PDF bajo demanda) -->
     <div
       id="cv-sheet"
       class="sheet-scrim"
@@ -278,22 +308,17 @@ const jsonLd = {
       aria-hidden="true"
       aria-labelledby="cv-sheet-title"
     >
-      <div class="sheet-panel sheet-panel--cv">
+      <div class="sheet-panel">
         <div class="sheet-drag-zone" aria-hidden="true">
           <span class="drag-handle"></span>
         </div>
 
         <div class="sheet-header">
           <div>
-            <span class="sheet-kicker">Hoja de vida</span>
+            <span class="sheet-kicker">Hoja de vida ATS (1 página)</span>
             <h2 id="cv-sheet-title" class="sheet-title">CV Fullstack</h2>
           </div>
-          <button
-            type="button"
-            class="icon-btn"
-            data-close-sheet
-            aria-label="Cerrar visor de CV"
-          >
+          <button type="button" class="icon-btn" data-close-sheet aria-label="Cerrar visor de CV">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -302,14 +327,9 @@ const jsonLd = {
         </div>
 
         <div class="cv-toolbar">
-          <div
-            id="cv-profile-control"
-            class="seg-control seg-control--accent"
-            role="tablist"
-            aria-label="Cambiar perfil de CV"
-          >
-            <div class="seg-pill" aria-hidden="true"></div>
+          <div id="cv-profile-control" class="seg-control seg-control--accent" role="tablist" aria-label="Cambiar perfil de CV">
             <div class="seg-track">
+              <div class="seg-pill" aria-hidden="true"></div>
               {ROLE_ORDER.map((key, idx) => (
                 <button
                   type="button"
@@ -325,14 +345,9 @@ const jsonLd = {
             </div>
           </div>
 
-          <div
-            id="cv-mode-control"
-            class="seg-control"
-            role="tablist"
-            aria-label="Modo de visualización del CV"
-          >
-            <div class="seg-pill" aria-hidden="true"></div>
+          <div id="cv-mode-control" class="seg-control" role="tablist" aria-label="Modo de visualización del CV">
             <div class="seg-track">
+              <div class="seg-pill" aria-hidden="true"></div>
               <button type="button" role="tab" class="seg-btn" data-value="summary" aria-selected="true" tabindex="0">
                 Resumen
               </button>
@@ -361,7 +376,6 @@ const jsonLd = {
       </div>
     </div>
 
-    <!-- Mobile Bottom Thumb Bar -->
     <nav class="thumb-bar" aria-label="Navegación móvil">
       <a
         href={activePage === 'home' ? '#inicio' : '/'}
@@ -384,12 +398,12 @@ const jsonLd = {
           <circle cx="12" cy="8" r="4"></circle>
           <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"></path>
         </svg>
-        <span>Sobre mí</span>
+        <span>Perfil</span>
       </a>
       <a
         href="/proyectos"
-        class:list={['thumb-link', { 'is-active': activePage === 'projects' }]}
-        aria-current={activePage === 'projects' ? 'page' : undefined}
+        class:list={['thumb-link', { 'is-active': activePage === 'projects' || activePage === 'case' }]}
+        aria-current={activePage === 'projects' || activePage === 'case' ? 'page' : undefined}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -410,7 +424,6 @@ const jsonLd = {
       </a>
     </nav>
 
-    <!-- Toast Notification -->
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polyline points="20 6 9 17 4 12"></polyline>
@@ -418,8 +431,10 @@ const jsonLd = {
       <span id="toast-text">Listo</span>
     </div>
 
+    <script id="portfolio-bootstrap" type="application/json" set:html={safeBootstrapJson} />
+
     <script>
-      import '../scripts/portfolio.ts';
+      import '../scripts/portfolio/init';
     </script>
   </body>
 </html>

@@ -2,32 +2,44 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://portafolio.markivo.site/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://portafolio.markivo.site/proyectos</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://portafolio.markivo.site/proyectos/hermes</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://portafolio.markivo.site/proyectos/marketify</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://portafolio.markivo.site/proyectos/kair%C3%B3s</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://portafolio.markivo.site/proyectos/corecredential</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://portafolio.markivo.site/proyectos/saas-e-commerce</loc>
-    <lastmod>2026-12-26</lastmod>
+    <loc>https://portafolio.markivo.site/proyectos/guamal</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portafolio.markivo.site/proyectos/kairos</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://portafolio.markivo.site/proyectos/homeserver-ia</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

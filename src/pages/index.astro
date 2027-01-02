@@ -1,76 +1,31 @@
 ---
+/**
+ * Página principal hidratada desde `GET /api/portfolio` (PostgreSQL) en build-time
+ * y sincronizada en vivo en el navegador.
+ */
 import PortfolioLayout from '../layouts/PortfolioLayout.astro';
-import {
-  EDUCATION,
-  EXPERIENCE,
-  METRICS,
-  PROJECTS,
-  ROLES,
-  ROLE_ORDER,
-  SITE_META,
-} from '../data/portfolio';
+import { ROLES, ROLE_ORDER } from '../data/portfolio';
+import { fetchPortfolioData } from '../services/portfolioApi';
 
-const homeProjects = PROJECTS.slice(0, 3);
+const bundle = await fetchPortfolioData();
+const { site, metrics, experience, education, projects } = bundle;
+const homeProjects = projects.slice(0, 3);
 ---
 
-<PortfolioLayout
-  activePage="home"
-  preloadImage="/profile-cutout.webp"
->
-  <!-- 1. Mi información (Hero editorial continuo con retrato transparente a escala) -->
+<PortfolioLayout bundle={bundle} activePage="home" preloadImage="/profile-cutout.webp">
   <section id="inicio" class="hero">
     <div class="hero-ambient" aria-hidden="true"></div>
-    <div class="hero-shell">
-      <div class="hero-copy">
-        <h1 class="hero-name">Jeison Molina</h1>
 
-        <p id="hero-desc" class="hero-desc crossfade-text">
-          Desarrollador de software y estudiante de séptimo semestre de Ingeniería de Sistemas en Bogotá. Construyo aplicaciones web con React 19, Astro y Fastify 5, automatizo procesos con Python, n8n e IA local en Ollama, y administro infraestructura en Ubuntu, Docker y Microsoft 365.
-        </p>
-
-        <div class="hero-actions">
-          <div
-            id="role-control"
-            class="seg-control seg-control--accent"
-            role="tablist"
-            aria-label="Abrir hoja de vida por perfil"
-          >
-            <div class="seg-pill" aria-hidden="true"></div>
-            <div class="seg-track">
-              {ROLE_ORDER.map((key, idx) => (
-                <button
-                  type="button"
-                  role="tab"
-                  class="seg-btn"
-                  data-value={key}
-                  aria-selected={idx === 0 ? 'true' : 'false'}
-                  tabindex={idx === 0 ? 0 : -1}
-                >
-                  {ROLES[key].label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <span class="cv-hint">Selecciona un perfil para abrir su CV</span>
-        </div>
-
-        <div class="identity-links">
-          <span>Bogotá, Colombia</span>
-          <a href={SITE_META.github} target="_blank" rel="noopener noreferrer" class="text-link">
-            GitHub ↗
-          </a>
-          <a href={SITE_META.linkedin} target="_blank" rel="noopener noreferrer" class="text-link">
-            LinkedIn ↗
-          </a>
-        </div>
+    <div class="hero-stage">
+      <div class="hero-display-wrap">
+        <h1 class="hero-name">{site.name}</h1>
       </div>
 
       <figure class="hero-portrait-figure">
-        <div class="hero-portrait-glow" aria-hidden="true"></div>
         <img
           class="hero-cutout-img"
           src="/profile-cutout.webp"
-          alt="Retrato de Jeison Molina"
+          alt={`Retrato de ${site.name}, desarrollador Fullstack y especialista en automatización IA`}
           width="907"
           height="1024"
           fetchpriority="high"
@@ -78,15 +33,50 @@ const homeProjects = PROJECTS.slice(0, 3);
           data-fallback="/profile-photo.jpg"
         />
       </figure>
+
+      <div class="hero-horizon-fade" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero-footer-bar">
+      <p class="hero-desc">
+        Software web con React 19, Astro y Fastify 5. Automatización ETL en Python, n8n e IA local en Bogotá.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="/proyectos" class="btn-primary">
+          <span>Ver proyectos</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+
+        <div class="cv-picker" role="group" aria-label="Abrir hoja de vida por perfil">
+          {ROLE_ORDER.map((key) => (
+            <button type="button" class="cv-picker-btn" data-open-cv={key}>
+              CV {ROLES[key].label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="hero-links">
+        <span>{site.location}</span>
+        <a href={site.github} target="_blank" rel="noopener noreferrer" class="text-link">
+          GitHub ↗
+        </a>
+        <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="text-link">
+          LinkedIn ↗
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- Trayectoria e impacto (sin repetir la introducción del hero) -->
   <section id="sobre-mi" class="section-block section-block--compact">
     <div class="shell">
-      <div class="metrics-strip" data-reveal>
-        {METRICS.map((metric) => (
-          <div>
+      <div id="metrics-bento" class="metrics-bento" data-reveal>
+        {metrics.map((metric) => (
+          <div class="metric-card">
             <div class="metric-value tabular">{metric.value}</div>
             <div class="metric-label">{metric.label}</div>
           </div>
@@ -96,12 +86,13 @@ const homeProjects = PROJECTS.slice(0, 3);
       <div class="timeline-grid">
         <div data-reveal>
           <h2 class="timeline-col-title">Experiencia</h2>
-          <div class="timeline-list">
-            {EXPERIENCE.map((item) => (
+          <div id="experience-list" class="timeline-list">
+            {experience.map((item) => (
               <article class="timeline-row">
                 <span class="timeline-period tabular">{item.period}</span>
                 <h3 class="timeline-role">{item.title}</h3>
                 <span class="timeline-org">{item.org}</span>
+                <p class="timeline-summary">{item.summary}</p>
               </article>
             ))}
           </div>
@@ -109,12 +100,13 @@ const homeProjects = PROJECTS.slice(0, 3);
 
         <div data-reveal data-reveal-delay="1">
           <h2 class="timeline-col-title">Formación</h2>
-          <div class="timeline-list">
-            {EDUCATION.map((item) => (
+          <div id="education-list" class="timeline-list">
+            {education.map((item) => (
               <article class="timeline-row">
                 <span class="timeline-period tabular">{item.period}</span>
                 <h3 class="timeline-role">{item.title}</h3>
                 <span class="timeline-org">{item.org}</span>
+                <p class="timeline-summary">{item.summary}</p>
               </article>
             ))}
           </div>
@@ -123,19 +115,18 @@ const homeProjects = PROJECTS.slice(0, 3);
     </div>
   </section>
 
-  <!-- 3. Proyectos (resumen en homepage con enlace a /proyectos) -->
   <section id="proyectos" class="section-block">
     <div class="shell">
       <div class="projects-head" data-reveal>
         <div>
           <h2 class="section-title">Proyectos destacados</h2>
           <p class="section-lead section-lead--spaced">
-            Una vista rápida de tres trabajos recientes. Mira el catálogo completo, la arquitectura n8n y todos los repositorios en la página de proyectos.
+            Tres desarrollos reales en producción. Explora el catálogo completo, los agentes n8n del homeserver y los repositorios en la sección de proyectos.
           </p>
         </div>
 
-        <a href="/proyectos" class="btn-primary">
-          <span>Ver todos los proyectos</span>
+        <a href="/proyectos" class="btn-secondary">
+          <span>Catálogo completo</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
@@ -147,6 +138,7 @@ const homeProjects = PROJECTS.slice(0, 3);
         {homeProjects.map((project, idx) => {
           const primaryImage = project.images[0];
           const isFeatured = idx === 0;
+          const caseHref = `/proyectos/${project.slug}`;
           return (
             <article
               class:list={[
@@ -156,14 +148,14 @@ const homeProjects = PROJECTS.slice(0, 3);
               data-reveal
               data-reveal-delay={idx > 0 ? '1' : undefined}
             >
-              <button
-                type="button"
+              <a
+                href={caseHref}
                 class:list={[
                   'story-media-wrap',
                   { 'story-media-wrap--light': primaryImage.surface === 'light' },
                 ]}
-                data-open-project={project.id}
-                aria-label={`Ver detalle de ${project.title}`}
+                aria-label={`Abrir caso de estudio de ${project.title}`}
+                data-reveal-media
               >
                 <picture>
                   <source srcset={primaryImage.webp} type="image/webp" data-card-webp={project.id} />
@@ -174,42 +166,45 @@ const homeProjects = PROJECTS.slice(0, 3);
                     height={primaryImage.height}
                     loading="lazy"
                     decoding="async"
+                    transition:name={`project-media-${project.slug}`}
                     data-card-img={project.id}
                     data-fallback={primaryImage.fallback}
                   />
                 </picture>
-              </button>
+              </a>
 
               <div class="story-meta">
                 <div class="story-top">
                   <div class="story-title-group">
-                    <h3 class="story-title">{project.title}</h3>
+                    <h3 class="story-title">
+                      <a href={caseHref}>{project.title}</a>
+                    </h3>
                     <span class="story-category">{project.categoryLabel}</span>
                   </div>
 
                   {isFeatured && project.images.length > 1 && (
-                      <div
-                        class="seg-control"
-                        role="tablist"
-                        aria-label={`Cambiar vista de ${project.title}`}
-                        data-card-view-control={project.id}
-                      >
+                    <div
+                      class="seg-control"
+                      role="tablist"
+                      aria-label={`Cambiar vista de ${project.title}`}
+                      data-card-view-control={project.id}
+                    >
+                      <div class="seg-track">
                         <div class="seg-pill" aria-hidden="true"></div>
-                        <div class="seg-track">
-                          {project.images.map((img, imgIdx) => (
-                            <button
-                              type="button"
-                              role="tab"
-                              class="seg-btn"
-                              data-value={String(imgIdx)}
-                              aria-selected={imgIdx === 0 ? 'true' : 'false'}
-                              tabindex={imgIdx === 0 ? 0 : -1}
-                            >
-                              {img.label}
-                            </button>
-                          ))}
-                        </div>
+                        {project.images.map((img, imgIdx) => (
+                          <button
+                            type="button"
+                            role="tab"
+                            class="seg-btn"
+                            data-value={String(imgIdx)}
+                            aria-selected={imgIdx === 0 ? 'true' : 'false'}
+                            tabindex={imgIdx === 0 ? 0 : -1}
+                          >
+                            {img.label}
+                          </button>
+                        ))}
                       </div>
+                    </div>
                   )}
                 </div>
 
@@ -217,13 +212,9 @@ const homeProjects = PROJECTS.slice(0, 3);
 
                 <div class="story-footer">
                   <span class="story-stack">{project.stackLine}</span>
-                  <button
-                    type="button"
-                    class="story-open-btn"
-                    data-open-project={project.id}
-                  >
-                    Ver caso →
-                  </button>
+                  <a href={caseHref} class="story-open-btn">
+                    Ver caso de {project.title} →
+                  </a>
                 </div>
               </div>
             </article>
@@ -233,34 +224,33 @@ const homeProjects = PROJECTS.slice(0, 3);
     </div>
   </section>
 
-  <!-- 4. Cómo contactarme -->
   <section id="contacto" class="section-block">
     <div class="shell">
-      <div class="contact-block" data-reveal>
-        <h2 class="section-title">Cómo contactarme</h2>
+      <div class="contact-panel" data-reveal>
+        <h2 class="section-title">Hablemos de tu proyecto</h2>
         <p class="contact-desc">
-          Disponible para proyectos fullstack, automatización con Python y n8n o infraestructura Docker.
+          Disponible para roles fullstack, automatización con Python y n8n o soporte e infraestructura Docker.
         </p>
 
         <div class="contact-cta-row">
-          <a href={`mailto:${SITE_META.email}`} class="btn-primary contact-email-btn">
-            {SITE_META.email}
+          <a href={`mailto:${site.email}`} class="btn-primary contact-email-btn">
+            {site.email}
           </a>
           <button id="copy-email-btn" type="button" class="text-link">Copiar correo</button>
         </div>
 
         <div class="contact-links">
-          <a href={SITE_META.linkedin} target="_blank" rel="noopener noreferrer" class="text-link">
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" class="text-link">
             LinkedIn ↗
           </a>
-          <a href={SITE_META.github} target="_blank" rel="noopener noreferrer" class="text-link">
+          <a href={site.github} target="_blank" rel="noopener noreferrer" class="text-link">
             GitHub ↗
           </a>
-          <a href={SITE_META.whatsapp} target="_blank" rel="noopener noreferrer" class="text-link">
+          <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" class="text-link">
             WhatsApp ↗
           </a>
-          <button type="button" class="text-link" data-open-cv="fullstack">
-            Ver CV ↓
+          <button type="button" class="text-link" data-open-cv="general">
+            Ver CV Integral ↓
           </button>
         </div>
       </div>

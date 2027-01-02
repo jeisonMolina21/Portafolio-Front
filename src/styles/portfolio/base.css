@@ -1,4 +1,7 @@
-/* Reset, mobile-native baseline, accessible controls, clip-path segmented tabs */
+/**
+ * @fileoverview Reset moderno, ergonomía táctil (>=44px), botones, controles segmentados
+ * con pill dentro de .seg-track y reglas completas de prefers-reduced-motion.
+ */
 
 *,
 *::before,
@@ -28,19 +31,29 @@ body {
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100svh;
   padding-bottom: calc(var(--thumb-h) + env(safe-area-inset-bottom, 0px) + 1rem);
-  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
 }
 
-@media (min-width: 1024px) {
+body.is-scroll-locked {
+  overflow: hidden;
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+
+@media (min-width: 860px) {
   body {
     padding-bottom: 0;
   }
 }
 
-/* Native text safety: never lock selection on prose; lock only on controls */
+/* Seguridad de selección: nunca bloquear texto de lectura */
 button,
 a,
 [role='button'],
@@ -56,7 +69,7 @@ input,
 textarea,
 select {
   font-family: var(--font-sans);
-  font-size: 1rem; /* >=16px stops iOS Safari auto-zoom on focus */
+  font-size: 1rem;
   color: var(--ink);
 }
 
@@ -83,13 +96,13 @@ img {
   max-width: 100%;
 }
 
-/* Skip link */
+/* Skip link accesible */
 .skip-link {
   position: fixed;
   top: 0.75rem;
   left: 0.75rem;
   z-index: 2000;
-  padding: 0.65rem 1rem;
+  padding: 0.7rem 1.1rem;
   border-radius: var(--radius-pill);
   background: var(--ink);
   color: var(--ink-inverse);
@@ -105,31 +118,17 @@ img {
   outline-offset: 2px;
 }
 
-/* Crisp keyboard focus rings */
 :focus-visible {
   outline: 2px solid var(--line-focus);
   outline-offset: 3px;
 }
 
-/* Instant tactile press response (pointer-down / :active) */
-.pressable {
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    color var(--dur-fast) ease,
-    opacity var(--dur-fast) ease;
-}
-.pressable:active {
-  transform: scale(0.97);
-}
-
-/* Layout shell */
+/* Layout */
 .shell {
   width: 100%;
   max-width: var(--container);
   margin: 0 auto;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
+  padding-inline: clamp(1.25rem, 4vw, 2.25rem);
 }
 
 .section-block {
@@ -157,13 +156,13 @@ img {
   margin-top: 0.75rem;
 }
 
-/* Tabular figures for metrics, ROI and stats */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary & subtle actions */
-.btn-primary {
+/* Acciones con touch target >=44px y feedback inmediato en :active */
+.btn-primary,
+.btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -171,8 +170,6 @@ img {
   min-height: 44px;
   padding: 0.65rem 1.35rem;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--ink-inverse);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
@@ -181,42 +178,31 @@ img {
   transition:
     transform var(--dur-press) var(--ease-out),
     background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
     opacity var(--dur-fast) ease;
 }
-.btn-primary:active {
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+
+.btn-secondary {
+  background: var(--surface-elevated);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--inner-sheen);
+  color: var(--ink);
+}
+
+.btn-primary:active,
+.btn-secondary:active {
   transform: scale(0.97);
 }
+
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
     opacity: 0.88;
   }
-}
-
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.65rem 1.25rem;
-  border-radius: var(--radius-pill);
-  background: var(--surface-elevated);
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
-}
-.btn-secondary:active {
-  transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
   .btn-secondary:hover {
     background: var(--surface-hover);
     border-color: var(--role-color);
@@ -224,20 +210,26 @@ img {
 }
 
 .btn-compact {
-  min-height: 36px;
-  padding: 0.42rem 0.95rem;
+  padding: 0.5rem 1.05rem;
 }
 
 .text-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 44px;
+  padding-inline: 0.15rem;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink-muted);
   text-decoration: none;
   white-space: nowrap;
-  transition: color var(--dur-fast) ease;
+  transition:
+    color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+.text-link:active {
+  transform: scale(0.97);
 }
 @media (hover: hover) and (pointer: fine) {
   .text-link:hover {
@@ -245,16 +237,15 @@ img {
   }
 }
 
-/* Segmented control with clip-path active layer (off-main-thread, zero layout shift) */
+/* Segmented control: .seg-pill vive dentro de .seg-track para scroll horizontal exacto */
 .seg-control {
   position: relative;
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
+  display: inline-flex;
   padding: 4px;
   border-radius: var(--radius-pill);
   background: var(--surface-elevated);
   border: 1px solid var(--line);
+  box-shadow: var(--inner-sheen);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -264,9 +255,24 @@ img {
 }
 
 .seg-track {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  flex-shrink: 0;
+}
+
+.seg-pill {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  z-index: 0;
+  clip-path: inset(0 100% 0 0 round var(--radius-pill));
+  transition:
+    clip-path var(--dur-ui) var(--ease-in-out),
+    background-color var(--dur-ui) var(--ease-out);
 }
 
 .seg-btn {
@@ -276,7 +282,7 @@ img {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0.45rem 1.05rem;
   border-radius: var(--radius-pill);
   font-size: var(--text-sm);
@@ -284,11 +290,18 @@ img {
   color: var(--ink-muted);
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
+  transition:
+    color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+@media (pointer: coarse) {
+  .seg-btn {
+    min-height: 44px;
+  }
 }
 @media (max-width: 360px) {
   .seg-btn {
-    padding-inline: 0.8rem;
+    padding-inline: 0.85rem;
   }
 }
 
@@ -299,19 +312,6 @@ img {
   .seg-btn:hover {
     color: var(--ink);
   }
-}
-
-.seg-pill {
-  position: absolute;
-  inset: 4px;
-  background: var(--ink);
-  border-radius: var(--radius-pill);
-  pointer-events: none;
-  z-index: 0;
-  clip-path: inset(0 100% 0 0 round var(--radius-pill));
-  transition:
-    clip-path var(--dur-ui) var(--ease-in-out),
-    background-color var(--dur-ui) var(--ease-out);
 }
 
 .seg-btn[aria-selected='true'] {
@@ -325,36 +325,50 @@ img {
   color: var(--role-ink);
 }
 
-/* Crossfade helper for dynamic hero text (blur mask <= 2px) */
-.crossfade-text {
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    filter var(--dur-fast) ease,
-    transform var(--dur-fast) var(--ease-out);
-}
-.crossfade-text.is-swapping {
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateY(4px);
-}
-
-/* Scroll reveal (progressive: visible without JS or under reduced motion) */
+/* Scroll reveal progresivo (solo opacity + transform, 340ms ease-out) */
 html.js-motion [data-reveal] {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(10px);
   transition:
-    opacity 480ms var(--ease-out),
-    transform 480ms var(--ease-out);
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
 }
 html.js-motion [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
 }
-html.js-motion [data-reveal-delay='1'] { transition-delay: 50ms; }
-html.js-motion [data-reveal-delay='2'] { transition-delay: 100ms; }
-html.js-motion [data-reveal-delay='3'] { transition-delay: 150ms; }
+html.js-motion [data-reveal-delay='1'] {
+  transition-delay: 40ms;
+}
+html.js-motion [data-reveal-delay='2'] {
+  transition-delay: 80ms;
+}
+html.js-motion [data-reveal-delay='3'] {
+  transition-delay: 120ms;
+}
 
-/* Visually hidden helper for screen readers */
+/* Reveal sutil con clip-path para imágenes bajo el fold */
+html.js-motion [data-reveal-media] {
+  clip-path: inset(0 0 8% 0 round var(--radius-xl));
+  opacity: 0.01;
+  transition:
+    clip-path 420ms var(--ease-out),
+    opacity 320ms var(--ease-out);
+}
+html.js-motion [data-reveal-media].is-visible {
+  clip-path: inset(0 0 0 0 round var(--radius-xl));
+  opacity: 1;
+}
+
+/* Astro ClientRouter View Transitions */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-out);
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -367,39 +381,55 @@ html.js-motion [data-reveal-delay='3'] { transition-delay: 150ms; }
   border: 0;
 }
 
-/* Reduced motion: gentler opacity transitions, drop positional/transform sweeps */
+/* Reduced motion completo: mantiene fades suaves, elimina traslaciones/escalas/parallax */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  html.js-motion [data-reveal] {
-    transform: none !important;
-    opacity: 1 !important;
-    transition: opacity 200ms ease !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
-  .seg-pill {
+  html.js-motion [data-reveal],
+  html.js-motion [data-reveal-media] {
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transition: opacity 180ms ease !important;
+  }
+  .seg-pill,
+  .pipeline-progress-fill {
     transition: none !important;
   }
-  .crossfade-text.is-swapping {
-    filter: none;
-    transform: none;
-  }
-  .pressable:active,
   .btn-primary:active,
   .btn-secondary:active,
-  .seg-btn:active {
-    transform: none;
-  }
-  .sheet-panel {
-    transition: opacity 200ms ease !important;
+  .seg-btn:active,
+  .text-link:active,
+  .header-nav a:active,
+  .brand-wordmark:active,
+  .icon-btn:active,
+  .thumb-link:active,
+  .code-copy-btn:active,
+  .story-open-btn:active,
+  .story-media-wrap:active img,
+  .story-media-wrap:hover img {
     transform: none !important;
   }
+  .sheet-panel {
+    transform: none !important;
+    transition: opacity 180ms ease !important;
+  }
   .toast {
-    transition: opacity 200ms ease !important;
+    transform: translate(-50%, 0) !important;
+    transition: opacity 180ms ease !important;
   }
   .pipeline-node,
   .pipeline-arrow {
-    transition: opacity 160ms ease, border-color 160ms ease !important;
     transform: none !important;
+    transition: border-color 160ms ease, color 160ms ease !important;
   }
 }

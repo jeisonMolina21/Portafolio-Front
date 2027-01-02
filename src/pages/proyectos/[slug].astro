@@ -1,192 +1,218 @@
 ---
-import Layout from '../../layouts/MainLayout.astro';
-import Navbar from '../../components/modern/Navbar';
-import Footer from '../../components/modern/Footer';
-import { ArrowLeft, Zap, Target, Award, Github, ExternalLink } from 'lucide-react';
+/**
+ * Página estática SEO de caso de estudio generada desde `GET /api/portfolio` (PostgreSQL).
+ */
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import type { ProjectItem } from '../../data/portfolio';
+import { fetchPortfolioData, type PortfolioBundle } from '../../services/portfolioApi';
 
 export async function getStaticPaths() {
-  return [
-    { params: { slug: 'hermes' } },
-    { params: { slug: 'kairós' } },
-    { params: { slug: 'saas-e-commerce' } },
-  ];
+  const bundle = await fetchPortfolioData();
+  return bundle.projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      bundle,
+      project,
+      prevProject: bundle.projects[(index - 1 + bundle.projects.length) % bundle.projects.length],
+      nextProject: bundle.projects[(index + 1) % bundle.projects.length],
+    },
+  }));
 }
 
-const { slug } = Astro.params;
+interface Props {
+  bundle: PortfolioBundle;
+  project: ProjectItem;
+  prevProject: ProjectItem;
+  nextProject: ProjectItem;
+}
 
-const projectDataMap: Record<string, {
-  title: string;
-  tagline: string;
-  problem: string;
-  action: string;
-  result: string;
-  architecture: string;
-  learnings: string;
-  tech: string[];
-  github_url?: string;
-  demo_url?: string;
-}> = {
-  hermes: {
-    title: "Hermes: Automatización Microsoft 365",
-    tagline: "De 40 horas a 5 minutos",
-    problem: "Talento Humano gastaba 1 semana cada semestre creando +500 cuentas de estudiantes una por una de forma manual.",
-    action: "Diseñé un motor de automatización en Python usando Microsoft Graph API que integra la creación de identidades, asignación de licencias por volumen y configuración de grupos de seguridad.",
-    result: "40h → 5min. Implementado con éxito durante 3 semestres consecutivos con un margen de error del 0%.",
-    architecture: "Excel Master List → Python Engine → Graph API → Azure AD / M365",
-    learnings: "Gestión de Rate Limits de APIs empresariales, manejo de excepciones en flujos masivos y optimización de scripts PowerShell para integración híbrida.",
-    tech: ["Python", "Microsoft Graph API", "PowerShell", "Docker", "Pandas"],
-    github_url: "https://github.com/jeisonmolina/hermes",
-    demo_url: "https://github.com/jeisonmolina/hermes#architecture"
-  },
-  'kairós': {
-    title: "Kairós: Automatización de Carnetización",
-    tagline: "Control de acceso inteligente y masivo",
-    problem: "Proceso lento y manual en la asignación, generación y verificación de carnets digitales para miles de estudiantes en U. Horizonte.",
-    action: "Desarrollé un sistema de orquestación de datos con Node.js y React para la carga masiva y generación dinámica de credenciales digitales con códigos QR seguros.",
-    result: "Reducción de tiempos de entrega en un 95% y eliminación total del costo de impresión de carnets físicos.",
-    architecture: "React Client → Node.js API → QR Code Engine → Database Store",
-    learnings: "Optimización de renderizado PDF en el frontend/backend, control de concurrencia y flujo de firmas criptográficas para códigos QR.",
-    tech: ["React", "Node.js", "MySQL", "Docker", "jsPDF"],
-    github_url: "https://github.com/jeisonmolina/kairos",
-    demo_url: "https://github.com/jeisonmolina/kairos#demo"
-  },
-  'saas-e-commerce': {
-    title: "SaaS E-Commerce: Core Transaccional",
-    tagline: "Plataforma multitenant de alto rendimiento",
-    problem: "Necesidad de una infraestructura e-commerce capaz de escalar dinámicamente con múltiples tiendas independientes compartiendo el mismo núcleo transaccional.",
-    action: "Implementé la arquitectura backend en Node.js, aislando los datos por inquilino (multitenancy) mediante esquemas dinámicos de base de datos y optimizando las consultas SQL.",
-    result: "Soporte para más de 10,000 transacciones simultáneas con tiempos de respuesta inferiores a los 100ms.",
-    architecture: "Multi-tenant Client → API Gateway → Shop Microservices → Partitioned DB",
-    learnings: "Estrategias de bases de datos compartidas (sharding lógico), diseño e integración segura con pasarelas de pago y cache en memoria.",
-    tech: ["Node.js", "Express", "MySQL", "Sequelize", "Redis"],
-    github_url: "https://github.com/jeisonmolina/saas-ecommerce",
-    demo_url: "https://github.com/jeisonmolina/saas-ecommerce#specs"
-  }
-};
+const { bundle, project, prevProject, nextProject } = Astro.props;
+const { site } = bundle;
+const primaryImage = project.images[0];
+const canonicalPath = `/proyectos/${project.slug}`;
 
-const projectData = projectDataMap[slug as keyof typeof projectDataMap] || {
-    title: "Proyecto en Detalle",
-    tagline: "Optimizando procesos de alto impacto",
-    problem: "Cargando datos del proyecto...",
-    action: "",
-    result: "",
-    architecture: "",
-    learnings: "",
-    tech: []
-};
+const extraJsonLd = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Proyectos', item: `${site.url}/proyectos` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: project.title,
+        item: `${site.url}${canonicalPath}`,
+      },
+    ],
+  },
+  {
+    '@type': 'SoftwareApplication',
+    name: project.title,
+    description: project.seoDescription,
+    applicationCategory: project.categoryLabel,
+    operatingSystem: 'Web, Linux, Windows',
+    dateCreated: project.year,
+    url: `${site.url}${canonicalPath}`,
+    image: `${site.url}${primaryImage.fallback}`,
+    codeRepository: project.repos[0]?.url ?? site.github,
+    author: { '@id': `${site.url}/#person` },
+    keywords: project.technologies.join(', '),
+  },
+];
 ---
 
-<Layout title={projectData.title}>
-  <Navbar client:load />
+<PortfolioLayout
+  bundle={bundle}
+  title={project.seoTitle}
+  description={project.seoDescription}
+  canonicalPath={canonicalPath}
+  activePage="case"
+  preloadImage={primaryImage.webp}
+  ogImage={primaryImage.fallback}
+  ogImageAlt={primaryImage.alt}
+  ogType="article"
+  extraJsonLd={extraJsonLd}
+>
+  <article class="page-top">
+    <div class="shell">
+      <nav class="case-breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <a href="/proyectos">Proyectos</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{project.title}</span>
+      </nav>
 
-  <div class="min-h-screen bg-slate-950 selection:bg-primary/30 selection:text-white relative pt-32 pb-20">
-    <div class="container-custom">
-      <a href="/" class="inline-flex items-center gap-2 text-white/50 hover:text-white mb-12 transition-colors group">
-        <ArrowLeft size={16} class="group-hover:-translate-x-2 transition-transform" />
-        Volver al Inicio
-      </a>
+      <header class="case-header">
+        <span class="case-meta-line">{project.categoryLabel} · {project.year}</span>
+        <h1 class="page-title">{project.title}</h1>
+        <p class="section-lead">{project.tagline}</p>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-20">
-        <div class="lg:col-span-8">
-          <h1 class="text-5xl md:text-7xl font-black text-white mb-6 leading-none">
-            {projectData.title.split(':')[0]}<br/>
-            <span class="text-primary italic">{projectData.title.split(':')[1] || ''}</span>
-          </h1>
-          <p class="text-2xl text-primary-bright font-bold mb-16">{projectData.tagline}</p>
+        <div class="story-actions">
+          {project.repos.map((repo, idx) => (
+            <a
+              href={repo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={idx === 0 ? 'btn-primary' : 'btn-secondary'}
+            >
+              <span>{repo.label} en GitHub ↗</span>
+            </a>
+          ))}
+        </div>
+      </header>
 
-          <div class="space-y-20">
-            <section>
-              <h2 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8 flex items-center gap-4">
-                <span class="w-8 h-px bg-white/10"></span> EL DOLOR (EL PROBLEMA)
-              </h2>
-              <p class="text-xl text-white/80 leading-relaxed italic border-l-4 border-primary pl-8">
-                "{projectData.problem}"
-              </p>
-            </section>
+      <div
+        class:list={[
+          'case-hero-media',
+          { 'case-hero-media--light': primaryImage.surface === 'light' },
+        ]}
+      >
+        <picture>
+          <source srcset={primaryImage.webp} type="image/webp" data-card-webp={project.id} />
+          <img
+            src={primaryImage.fallback}
+            alt={primaryImage.alt}
+            width={primaryImage.width}
+            height={primaryImage.height}
+            fetchpriority="high"
+            decoding="async"
+            transition:name={`project-media-${project.slug}`}
+            data-card-img={project.id}
+            data-fallback={primaryImage.fallback}
+          />
+        </picture>
+      </div>
 
-            <section>
-              <h2 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8 flex items-center gap-4">
-                <span class="w-8 h-px bg-white/10"></span> MI ROL Y SOLUCIÓN
-              </h2>
-              <p class="text-xl text-white/70 leading-relaxed">
-                {projectData.action}
-              </p>
-            </section>
-
-            {projectData.architecture && (
-              <section class="bg-white/5 rounded-3xl p-10 border border-white/10">
-                <h2 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8">ARQUITECTURA DEL SISTEMA</h2>
-                <div class="flex flex-wrap items-center gap-6 text-lg font-mono">
-                  {projectData.architecture.split(' → ').map((step, i, arr) => (
-                    <>
-                      <span class="px-6 py-3 bg-slate-900 rounded-xl border border-white/5 text-white">{step}</span>
-                      {i < arr.length - 1 && <span class="text-primary-bright">→</span>}
-                    </>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section>
-              <h2 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8 flex items-center gap-4">
-                <span class="w-8 h-px bg-white/10"></span> RESULTADO (EL IMPACTO)
-              </h2>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="p-8 bg-primary/10 rounded-3xl border border-primary/20">
-                  <div class="text-4xl font-black text-primary-bright mb-2">
-                    {slug === 'hermes' ? '40h → 5min' : 'Optimizado'}
-                  </div>
-                  <p class="text-white/60">Ahorro de tiempo operativo semanal</p>
-                </div>
-                <div class="p-8 bg-emerald-500/10 rounded-3xl border border-emerald-500/20">
-                  <div class="text-4xl font-black text-emerald-400 mb-2">0 Errores</div>
-                  <p class="text-white/60">Precisión en despliegue masivo</p>
-                </div>
-              </div>
-            </section>
-
-            {projectData.learnings && (
-              <section>
-                <h2 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8 flex items-center gap-4">
-                  <span class="w-8 h-px bg-white/10"></span> LECCIONES APRENDIDAS
-                </h2>
-                <p class="text-lg text-white/60 leading-relaxed">
-                  {projectData.learnings}
-                </p>
-              </section>
-            )}
+      {project.images.length > 1 && (
+        <div
+          class="seg-control"
+          role="tablist"
+          aria-label={`Vistas de ${project.title}`}
+          data-card-view-control={project.id}
+        >
+          <div class="seg-track">
+            <div class="seg-pill" aria-hidden="true"></div>
+            {project.images.map((img, imgIdx) => (
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn"
+                data-value={String(imgIdx)}
+                aria-selected={imgIdx === 0 ? 'true' : 'false'}
+                tabindex={imgIdx === 0 ? 0 : -1}
+              >
+                {img.label}
+              </button>
+            ))}
           </div>
         </div>
+      )}
 
-        <div class="lg:col-span-4">
-          <div class="sticky top-32 space-y-12">
-            <div class="p-8 bg-white/5 rounded-3xl border border-white/10">
-              <h3 class="text-xs font-black uppercase tracking-[0.4em] text-white/30 mb-8">STACK TÉCNICO</h3>
-              <div class="flex flex-wrap gap-3">
-                {projectData.tech.map(t => (
-                  <span class="px-4 py-2 bg-white/5 rounded-full text-xs font-bold text-white/80 border border-white/10">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
+      <div class="case-summary-grid" data-reveal>
+        <section class="case-surface">
+          <h2>Problema</h2>
+          <p>{project.problem}</p>
+        </section>
 
-            <div class="flex flex-col gap-4">
-              {projectData.github_url && (
-                <a href={projectData.github_url} target="_blank" rel="noopener noreferrer" class="w-full justify-center py-5 flex items-center justify-center bg-primary text-white font-bold rounded-2xl hover:bg-primary-bright transition-all text-center">
-                  <ExternalLink size={20} class="mr-2" /> Ver Código en GitHub
-                </a>
-              )}
-              {projectData.demo_url && (
-                <a href={projectData.demo_url} target="_blank" rel="noopener noreferrer" class="w-full justify-center py-5 border border-white/10 rounded-2xl flex items-center justify-center hover:bg-white/5 transition-all text-white text-center">
-                  <Zap size={20} class="mr-2" /> Solicitar Demo
-                </a>
-              )}
-            </div>
-          </div>
+        <section class="case-surface">
+          <h2>Solución</h2>
+          <p>{project.solution}</p>
+        </section>
+
+        <section class="case-surface">
+          <h2>Resultado</h2>
+          <p>{project.outcome}</p>
+        </section>
+      </div>
+    </div>
+  </article>
+
+  <section class="section-block">
+    <div class="shell">
+      <div class="timeline-grid">
+        <div data-reveal>
+          <h2 class="section-title">Flujo técnico</h2>
+          <ol class="case-arch-list">
+            {project.architectureSteps.map((step, idx) => (
+              <>
+                <li class="case-arch-step">{step}</li>
+                {idx < project.architectureSteps.length - 1 && (
+                  <li class="case-arch-arrow" aria-hidden="true">→</li>
+                )}
+              </>
+            ))}
+          </ol>
+
+          <p class="section-lead section-lead--spaced">
+            Stack: {project.technologies.join(' · ')}
+          </p>
+        </div>
+
+        <div data-reveal data-reveal-delay="1">
+          <h2 class="section-title">Decisiones y aprendizajes</h2>
+          <ul class="case-learnings">
+            {project.learnings.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
-  </div>
-  <Footer client:load />
-</Layout>
+  </section>
+
+  <section class="section-block">
+    <div class="shell">
+      <nav class="case-pager" aria-label="Otros proyectos">
+        <a href={`/proyectos/${prevProject.slug}`} class="case-pager-link">
+          <span class="case-pager-dir">← Anterior</span>
+          <span class="case-pager-title">{prevProject.title}</span>
+        </a>
+        <a href={`/proyectos/${nextProject.slug}`} class="case-pager-link case-pager-link--next">
+          <span class="case-pager-dir">Siguiente →</span>
+          <span class="case-pager-title">{nextProject.title}</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+</PortfolioLayout>

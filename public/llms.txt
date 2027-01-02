@@ -1,0 +1,24 @@
+# Jeison Molina — Portafolio Profesional
+
+> Desarrollador Fullstack, Automatización IA (n8n / Python / Ollama) y CloudOps en Bogotá, Colombia.
+
+## Perfil
+- Nombre: Jeison Molina
+- Ubicación: Bogotá, Colombia (Remoto LATAM / US)
+- Correo: andreyyeisonmg@gmail.com
+- Web: https://portafolio.markivo.site/
+- GitHub: https://github.com/jeisonMolina21
+- LinkedIn: https://www.linkedin.com/in/jeison-molina12/
+
+## Proyectos publicados
+- [Marketify](https://portafolio.markivo.site/proyectos/marketify): Plataforma e-commerce con React 19, TypeScript, Fastify 5, Prisma, SQLite, Zod y Swagger UI.
+- [CoreCredential](https://portafolio.markivo.site/proyectos/corecredential): SaaS multi-tenant para diseñar, emitir y validar carnets digitales QR (React 19, Express, Sequelize, MySQL, Mercado Pago).
+- [Guamal (Villa MCJ)](https://portafolio.markivo.site/proyectos/guamal): Plataforma turística y de reservas para refugio campestre en Guamal, Meta (Astro 7, React 19, Fastify 5, cliente móvil y concierge IA en n8n).
+- [Kairós](https://portafolio.markivo.site/proyectos/kairos): Motor ETL en Python y Pandas empaquetado como .exe que concilia +50.000 marcas biométricas diarias.
+- [Homeserver IA](https://portafolio.markivo.site/proyectos/homeserver-ia): Infraestructura propia Ubuntu Server (8 vCPU, 14 GiB RAM) con 19 contenedores Docker, n8n (6 workflows activos / 129 nodos), Ollama CPU (4 modelos locales), PostgreSQL 16, MariaDB, Typebot, Nextcloud, BentoPDF y Cloudflare Zero Trust.
+
+## Hojas de vida ATS (1 página)
+- [CV Integral](https://portafolio.markivo.site/cv-general.pdf)
+- [CV Fullstack](https://portafolio.markivo.site/cv-fullstack.pdf)
+- [CV IA y n8n](https://portafolio.markivo.site/cv-automation.pdf)
+- [CV Soporte TI, M365 y CloudOps](https://portafolio.markivo.site/cv-helpdesk.pdf)

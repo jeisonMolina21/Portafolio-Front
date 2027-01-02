@@ -1,156 +1,164 @@
-/* Design tokens: precision architectural palette, 2 fonts, 3-size body scale, Emil motion curves */
+/**
+ * @fileoverview Tokens de diseño unificados del portafolio (obsidian oscuro + studio light).
+ * Define paleta multicapa, reflejos especulares, 2 tipografías, escala cerrada de 3 tamaños
+ * de cuerpo y curvas físicas Emil Kowalski.
+ */
 
 :root {
   color-scheme: dark;
 
-  /* Dark theme (default) */
-  --bg: #090a0c;
-  --surface: #111317;
-  --surface-elevated: #171a20;
-  --surface-hover: #1d2129;
-  --surface-code: #0c0d10;
-  --header-scrolled: rgba(9, 10, 12, 0.78);
-  --bar-bg: rgba(11, 12, 16, 0.86);
-  --scrim: rgba(4, 5, 7, 0.72);
-  --portrait-well: #ebedf2;
+  /* Dark theme (default obsidian multicapa) */
+  --bg: #07080a;
+  --surface: #101217;
+  --surface-elevated: #161920;
+  --surface-hover: #1d212a;
+  --surface-code: #0b0d11;
+  --header-scrolled: rgba(7, 8, 10, 0.8);
+  --bar-bg: rgba(11, 13, 17, 0.88);
+  --scrim: rgba(4, 5, 8, 0.72);
 
-  --ink: #f2f3f5;
-  --ink-muted: #a1a8b5;
-  --ink-subtle: #8b92a1;
-  --ink-inverse: #090a0c;
+  /* Tinta con contraste AA+ verificado */
+  --ink: #f3f4f6;
+  --ink-muted: #a6adba;
+  --ink-subtle: #8c94a3;
+  --ink-inverse: #07080a;
 
-  --line: rgba(255, 255, 255, 0.09);
+  /* Bordes y reflejos interiores Apple/Emil */
+  --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
+  --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --line-focus: #4b9bff;
 
+  /* Acentos por especialidad */
+  --accent-general: #4b9bff;
   --accent-fullstack: #4b9bff;
   --accent-automation: #22c58b;
-  --accent-helpdesk: #e5a530;
+  --accent-cloud: #e5a530;
 
   --role-color: var(--accent-fullstack);
   --role-ink: #06101c;
-  --role-soft: rgba(75, 155, 255, 0.12);
+  --role-soft: color-mix(in srgb, var(--role-color) 14%, transparent);
 
-  /* Code syntax (strictly inside JSON/YAML payload inspector) */
+  /* Sintaxis exclusiva para el inspector JSON/YAML */
   --syn-key: #7cc4ff;
   --syn-str: #86e0b8;
   --syn-num: #f5be62;
 
-  /* Typography: max 2 families, strict 3-size body discipline */
+  /* Tipografía: 2 familias máximo, 3 tamaños de cuerpo + display hero */
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --text-display: clamp(2.55rem, 6.2vw, 5.1rem);
-  --text-metric: clamp(2.25rem, 4.2vw, 3.35rem);
+  --text-display: clamp(3.35rem, 11.4vw, 9.25rem);
   --text-heading: clamp(1.625rem, 2.8vw, 2.25rem);
   --text-body: 1rem;
   --text-sm: 0.875rem;
 
-  /* Radii */
+  /* Radios */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --radius-xl: 26px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  /* Spacing & Layout */
-  --container: 1120px;
+  /* Layout */
+  --container: 1180px;
+  --container-wide: 1360px;
   --header-h: 64px;
   --thumb-h: 64px;
-  --section-gap: clamp(4.5rem, 9vw, 7.5rem);
+  --section-gap: clamp(4.5rem, 9vw, 7rem);
 
-  /* Motion: Emil Kowalski custom curves */
+  /* Motion: curvas custom (cero ease-in en entradas/salidas UI) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-press: 120ms;
-  --dur-fast: 180ms;
-  --dur-ui: 240ms;
-  --dur-sheet: 360ms;
+  --dur-fast: 170ms;
+  --dur-ui: 220ms;
+  --dur-reveal: 340ms;
+  --dur-sheet: 300ms;
 
-  /* Shadows */
-  --shadow-sheet: 0 28px 80px rgba(0, 0, 0, 0.55);
-  --shadow-float: 0 10px 30px rgba(0, 0, 0, 0.45);
+  /* Elevación sutil */
+  --shadow-sheet: 0 28px 80px rgba(0, 0, 0, 0.56);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 html[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #fafafb;
+  --bg: #f6f7fa;
   --surface: #ffffff;
-  --surface-elevated: #f1f3f6;
-  --surface-hover: #e8ecf1;
-  --surface-code: #12141a;
-  --header-scrolled: rgba(250, 250, 251, 0.82);
-  --bar-bg: rgba(250, 250, 251, 0.9);
+  --surface-elevated: #eceff4;
+  --surface-hover: #e2e6ee;
+  --surface-code: #101218;
+  --header-scrolled: rgba(246, 247, 250, 0.84);
+  --bar-bg: rgba(255, 255, 255, 0.9);
   --scrim: rgba(15, 18, 25, 0.44);
-  --portrait-well: #f2f4f7;
 
-  --ink: #14161a;
-  --ink-muted: #4b5262;
-  --ink-subtle: #5c6475;
+  --ink: #111318;
+  --ink-muted: #454c5c;
+  --ink-subtle: #586071;
   --ink-inverse: #ffffff;
 
-  --line: rgba(20, 22, 26, 0.1);
-  --line-strong: rgba(20, 22, 26, 0.18);
+  --line: rgba(17, 19, 24, 0.1);
+  --line-strong: rgba(17, 19, 24, 0.18);
+  --inner-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --line-focus: #0b5fd6;
 
+  --accent-general: #0b5fd6;
   --accent-fullstack: #0b5fd6;
   --accent-automation: #047857;
-  --accent-helpdesk: #b45309;
+  --accent-cloud: #b45309;
 
   --role-color: var(--accent-fullstack);
   --role-ink: #ffffff;
-  --role-soft: rgba(11, 95, 214, 0.08);
+  --role-soft: color-mix(in srgb, var(--role-color) 10%, transparent);
 
   --shadow-sheet: 0 28px 80px rgba(15, 18, 25, 0.18);
-  --shadow-float: 0 10px 30px rgba(15, 18, 25, 0.12);
+  --shadow-float: 0 12px 30px rgba(15, 18, 25, 0.12);
 }
 
+html[data-role='general'] {
+  --role-color: var(--accent-general);
+  --line-focus: var(--accent-general);
+}
 html[data-role='fullstack'] {
   --role-color: var(--accent-fullstack);
-  --role-soft: color-mix(in srgb, var(--accent-fullstack) 12%, transparent);
   --line-focus: var(--accent-fullstack);
 }
 html[data-role='automation'] {
   --role-color: var(--accent-automation);
-  --role-soft: color-mix(in srgb, var(--accent-automation) 12%, transparent);
   --line-focus: var(--accent-automation);
 }
-html[data-role='helpdesk'] {
-  --role-color: var(--accent-helpdesk);
-  --role-soft: color-mix(in srgb, var(--accent-helpdesk) 14%, transparent);
-  --line-focus: var(--accent-helpdesk);
+html[data-role='cloud'] {
+  --role-color: var(--accent-cloud);
+  --line-focus: var(--accent-cloud);
 }
 
-/* Reduced transparency (Apple material accessibility) */
+/* Accesibilidad de transparencia reducida */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --header-scrolled: #090a0c;
-    --bar-bg: #111317;
+    --header-scrolled: #07080a;
+    --bar-bg: #101217;
   }
   html[data-theme='light'] {
-    --header-scrolled: #fafafb;
+    --header-scrolled: #f6f7fa;
     --bar-bg: #ffffff;
   }
   .site-header,
-  .thumb-bar,
-  .ai-fab,
-  .toast,
-  .sheet-scrim {
+  .thumb-bar {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
 }
 
-/* Higher contrast preference */
+/* Alto contraste */
 @media (prefers-contrast: more) {
   :root {
     --line: rgba(255, 255, 255, 0.28);
-    --line-strong: rgba(255, 255, 255, 0.48);
+    --line-strong: rgba(255, 255, 255, 0.5);
   }
   html[data-theme='light'] {
-    --line: rgba(20, 22, 26, 0.28);
-    --line-strong: rgba(20, 22, 26, 0.48);
+    --line: rgba(17, 19, 24, 0.28);
+    --line-strong: rgba(17, 19, 24, 0.5);
   }
 }

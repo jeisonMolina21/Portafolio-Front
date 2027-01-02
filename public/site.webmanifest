@@ -1,0 +1,16 @@
+{
+  "name": "Jeison Molina | Portafolio",
+  "short_name": "Jeison Molina",
+  "description": "Portafolio Fullstack, Automatización IA (n8n) y CloudOps en Bogotá.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080a",
+  "theme_color": "#07080a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
