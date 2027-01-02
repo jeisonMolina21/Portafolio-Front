@@ -24,6 +24,7 @@ const homeProjects = projects.slice(0, 3);
       {site.portraitImage && (
         <figure class="hero-portrait-figure">
           <img
+            id="hero-portrait"
             class="hero-cutout-img"
             src={site.portraitImage}
             alt={`Retrato de ${site.name}`}
@@ -133,7 +134,7 @@ const homeProjects = projects.slice(0, 3);
         </a>
       </div>
 
-      <div class="editorial-grid">
+      <div id="home-projects-grid" class="editorial-grid">
         {homeProjects.map((project, idx) => {
           const primaryImage = project.images[0];
           const isFeatured = idx === 0;

@@ -75,8 +75,33 @@ function asArray<T>(val: unknown): T[] {
   return Array.isArray(val) ? (val as T[]) : [];
 }
 
-function mapProject(row: any, idx: number): ProjectItem {
-  const images = asArray<ProjectImage>(row.images);
+/**
+ * Resuelve URLs de medios `/api/media/...` contra el origen real de la API
+ * para funcionar tanto en local (`http://localhost:3000`) como en producción HTTPS.
+ */
+export function resolveMediaUrl(raw: string | undefined | null, apiBase: string): string {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (val.startsWith('http://') || val.startsWith('https://') || val.startsWith('data:')) {
+    return val;
+  }
+  if (val.startsWith('/api/media/')) {
+    try {
+      const origin = new URL(apiBase).origin;
+      return `${origin}${val}`;
+    } catch {
+      return val;
+    }
+  }
+  return val;
+}
+
+function mapProject(row: any, idx: number, apiBase: string): ProjectItem {
+  const images = asArray<ProjectImage>(row.images).map((img) => ({
+    ...img,
+    webp: resolveMediaUrl(img.webp, apiBase),
+    fallback: resolveMediaUrl(img.fallback, apiBase),
+  }));
   const repos = asArray<RepoLink>(row.repos);
   const technologies = asArray<string>(row.technologies);
   const slug =
@@ -91,8 +116,8 @@ function mapProject(row: any, idx: number): ProjectItem {
 
   const fallbackImg: ProjectImage = {
     label: 'Vista',
-    webp: String(row.image_url || ''),
-    fallback: String(row.image_url || ''),
+    webp: resolveMediaUrl(row.image_url, apiBase),
+    fallback: resolveMediaUrl(row.image_url, apiBase),
     width: 1280,
     height: 720,
     alt: String(row.title || ''),
@@ -193,10 +218,11 @@ export function buildEmptyBundle(): PortfolioBundle {
 /**
  * Convierte la respuesta JSON de `GET /api/portfolio` en el DTO tipado del frontend.
  */
-export function adaptPortfolioResponse(raw: any): PortfolioBundle {
+export function adaptPortfolioResponse(raw: any, apiBaseOverride?: string): PortfolioBundle {
   const base = buildEmptyBundle();
   if (!raw || typeof raw !== 'object') return base;
 
+  const apiBase = resolveApiBaseUrl(apiBaseOverride ?? import.meta.env.PUBLIC_API_URL);
   const p = raw.profile || {};
   const waDigits = String(p.whatsapp || CONTACT_INFO.phone).replace(/\D/g, '');
   const bio = String(p.bio || p.bio_es || '');
@@ -208,8 +234,8 @@ export function adaptPortfolioResponse(raw: any): PortfolioBundle {
     headline,
     bio,
     description: String(p.seo_description || bio),
-    ogImage: String(p.og_image_url || ''),
-    portraitImage: String(p.image_url || ''),
+    ogImage: resolveMediaUrl(p.og_image_url, apiBase),
+    portraitImage: resolveMediaUrl(p.image_url, apiBase),
     name: String(p.full_name || CONTACT_INFO.name),
     email: String(p.email || CONTACT_INFO.email),
     phone: String(p.whatsapp || CONTACT_INFO.phone),
@@ -248,7 +274,9 @@ export function adaptPortfolioResponse(raw: any): PortfolioBundle {
     )
   );
 
-  const projects: ProjectItem[] = asArray<any>(raw.projects).map(mapProject);
+  const projects: ProjectItem[] = asArray<any>(raw.projects).map((row, idx) =>
+    mapProject(row, idx, apiBase)
+  );
   const agents: AgentDto[] = asArray<any>(raw.agents).map(mapAgent);
   const archiveRepos: ArchiveRepo[] = asArray<any>(raw.archiveRepos).map((r) => ({
     name: String(r.name || ''),
@@ -320,7 +348,7 @@ export async function fetchPortfolioData(): Promise<PortfolioBundle> {
       if (json?.meta?.source && json.meta.source !== 'postgresql') {
         throw new Error(`Fuente inesperada: ${json.meta.source}`);
       }
-      return adaptPortfolioResponse(json);
+      return adaptPortfolioResponse(json, apiBase);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(
