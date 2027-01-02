@@ -4,7 +4,7 @@
  */
 
 import type { PortfolioBundle } from '../../services/portfolioApi';
-import { buildFallbackBundle } from '../../services/portfolioApi';
+import { buildEmptyBundle } from '../../services/portfolioApi';
 
 let currentBundle: PortfolioBundle | null = null;
 
@@ -18,10 +18,10 @@ export function loadBootstrapStore(): PortfolioBundle {
       currentBundle = JSON.parse(el.textContent) as PortfolioBundle;
       return currentBundle;
     } catch {
-      // Fallback limpio si el JSON embebido fuese inválido
+      // Sin datos quemados: devuelve estructura vacía con solo nombre y contacto
     }
   }
-  currentBundle = buildFallbackBundle();
+  currentBundle = buildEmptyBundle();
   return currentBundle;
 }
 

@@ -12,7 +12,7 @@ const { site, metrics, experience, education, projects } = bundle;
 const homeProjects = projects.slice(0, 3);
 ---
 
-<PortfolioLayout bundle={bundle} activePage="home" preloadImage="/profile-cutout.webp">
+<PortfolioLayout bundle={bundle} activePage="home" preloadImage={site.portraitImage || undefined}>
   <section id="inicio" class="hero">
     <div class="hero-ambient" aria-hidden="true"></div>
 
@@ -21,26 +21,25 @@ const homeProjects = projects.slice(0, 3);
         <h1 class="hero-name">{site.name}</h1>
       </div>
 
-      <figure class="hero-portrait-figure">
-        <img
-          class="hero-cutout-img"
-          src="/profile-cutout.webp"
-          alt={`Retrato de ${site.name}, desarrollador Fullstack y especialista en automatización IA`}
-          width="907"
-          height="1024"
-          fetchpriority="high"
-          decoding="async"
-          data-fallback="/profile-photo.jpg"
-        />
-      </figure>
+      {site.portraitImage && (
+        <figure class="hero-portrait-figure">
+          <img
+            class="hero-cutout-img"
+            src={site.portraitImage}
+            alt={`Retrato de ${site.name}`}
+            width="907"
+            height="1024"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+      )}
 
       <div class="hero-horizon-fade" aria-hidden="true"></div>
     </div>
 
     <div class="hero-footer-bar">
-      <p class="hero-desc">
-        Software web con React 19, Astro y Fastify 5. Automatización ETL en Python, n8n e IA local en Bogotá.
-      </p>
+      <p id="hero-bio" class="hero-desc">{site.bio}</p>
 
       <div class="hero-cta-row">
         <a href="/proyectos" class="btn-primary">
@@ -121,7 +120,7 @@ const homeProjects = projects.slice(0, 3);
         <div>
           <h2 class="section-title">Proyectos destacados</h2>
           <p class="section-lead section-lead--spaced">
-            Tres desarrollos reales en producción. Explora el catálogo completo, los agentes n8n del homeserver y los repositorios en la sección de proyectos.
+            Selección de proyectos publicados. Explora el catálogo completo, los flujos y los repositorios en la sección de proyectos.
           </p>
         </div>
 
@@ -229,7 +228,7 @@ const homeProjects = projects.slice(0, 3);
       <div class="contact-panel" data-reveal>
         <h2 class="section-title">Hablemos de tu proyecto</h2>
         <p class="contact-desc">
-          Disponible para roles fullstack, automatización con Python y n8n o soporte e infraestructura Docker.
+          ¿Tienes un proyecto o vacante? Escríbeme directamente.
         </p>
 
         <div class="contact-cta-row">

@@ -45,56 +45,45 @@ const {
   activePage,
   preloadImage,
   ogImage = site.ogImage,
-  ogImageAlt = 'Portafolio de Jeison Molina, desarrollador Fullstack y automatización IA en Bogotá',
+  ogImageAlt = `${site.name}${site.headline ? ` — ${site.headline}` : ''}`,
   ogType = 'website',
   extraJsonLd = [],
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, site.url).toString();
-const absoluteOgImage = new URL(ogImage, site.url).toString();
+const absoluteOgImage = ogImage ? new URL(ogImage, site.url).toString() : '';
 const homePrefix = activePage === 'home' ? '' : '/';
 const safeBootstrapJson = JSON.stringify(resolvedBundle).replace(/</g, '\\u003c');
+const defaultCv =
+  resolvedBundle.cvDocuments.general ||
+  resolvedBundle.cvDocuments.fullstack ||
+  resolvedBundle.cvDocuments.automation ||
+  resolvedBundle.cvDocuments.cloud;
 
 const personNode = {
   '@type': 'Person',
   '@id': `${site.url}/#person`,
   name: site.name,
   url: `${site.url}/`,
-  image: site.ogImage,
+  ...(absoluteOgImage ? { image: absoluteOgImage } : {}),
   email: `mailto:${site.email}`,
   telephone: site.phone,
-  jobTitle: 'Desarrollador Fullstack y Especialista en Automatización IA',
-  description: site.description,
+  ...(site.headline ? { jobTitle: site.headline } : {}),
+  ...(site.description ? { description: site.description } : {}),
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Bogotá',
-    addressRegion: 'Cundinamarca',
-    addressCountry: 'CO',
+    addressLocality: site.location,
   },
   sameAs: [site.linkedin, site.github],
-  knowsAbout: [
-    'React 19',
-    'Astro',
-    'TypeScript',
-    'Node.js',
-    'Fastify 5',
-    'Python',
-    'Pandas',
-    'ETL',
-    'n8n',
-    'Ollama',
-    'PostgreSQL',
-    'MySQL',
-    'Docker',
-    'Ubuntu Server',
-    'Cloudflare Tunnel',
-    'Microsoft 365',
-    'Microsoft Graph API',
-  ],
-  alumniOf: [
-    { '@type': 'CollegeOrUniversity', name: 'Corporación Unificada Nacional (CUN)' },
-    { '@type': 'EducationalOrganization', name: 'Servicio Nacional de Aprendizaje (SENA)' },
-  ],
+  ...(resolvedBundle.skills.length > 0 ? { knowsAbout: resolvedBundle.skills } : {}),
+  ...(resolvedBundle.education.length > 0
+    ? {
+        alumniOf: resolvedBundle.education.map((ed) => ({
+          '@type': 'EducationalOrganization',
+          name: ed.org,
+        })),
+      }
+    : {}),
 };
 
 const baseGraph: Record<string, unknown>[] = [
@@ -196,18 +185,26 @@ const jsonLd = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={absoluteOgImage} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content={ogImageAlt} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {absoluteOgImage && (
+      <>
+        <meta property="og:image" content={absoluteOgImage} />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:alt" content={ogImageAlt} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </>
+    )}
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={absoluteOgImage} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
+    {absoluteOgImage && (
+      <>
+        <meta name="twitter:image" content={absoluteOgImage} />
+        <meta name="twitter:image:alt" content={ogImageAlt} />
+      </>
+    )}
 
     {preloadImage && (
       <link rel="preload" as="image" type="image/webp" href={preloadImage} fetchpriority="high" />
@@ -316,7 +313,9 @@ const jsonLd = {
         <div class="sheet-header">
           <div>
             <span class="sheet-kicker">Hoja de vida ATS (1 página)</span>
-            <h2 id="cv-sheet-title" class="sheet-title">CV Fullstack</h2>
+            <h2 id="cv-sheet-title" class="sheet-title">
+              {defaultCv ? `CV ${defaultCv.label}` : 'Hoja de vida'}
+            </h2>
           </div>
           <button type="button" class="icon-btn" data-close-sheet aria-label="Cerrar visor de CV">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -366,10 +365,21 @@ const jsonLd = {
         </div>
 
         <div class="cv-footer-bar">
-          <a id="cv-open-link" href="/cv-fullstack.pdf" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-compact">
+          <a
+            id="cv-open-link"
+            href={defaultCv?.file || '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary btn-compact"
+          >
             Abrir PDF ↗
           </a>
-          <a id="cv-download-link" href="/cv-fullstack.pdf" download="CV_Jeison_Molina_Fullstack.pdf" class="btn-primary btn-compact">
+          <a
+            id="cv-download-link"
+            href={defaultCv?.file || '#'}
+            download={defaultCv?.downloadName || 'CV.pdf'}
+            class="btn-primary btn-compact"
+          >
             Descargar PDF ↓
           </a>
         </div>

@@ -270,6 +270,6 @@ export function initWorkbench(signal: AbortSignal): void {
     { signal }
   );
 
-  const firstKey = getStore().agents[0]?.key || 'career-agent';
-  switchAgent(firstKey, false);
+  const firstKey = getStore().agents[0]?.key || '';
+  if (firstKey) switchAgent(firstKey, false);
 }

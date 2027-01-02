@@ -10,15 +10,21 @@ import { fetchPortfolioData } from '../../services/portfolioApi';
 const bundle = await fetchPortfolioData();
 const { site, projects, agents, archiveRepos, source } = bundle;
 const initialAgent = agents[0];
+const firstProjectImg = projects[0]?.images[0]?.webp;
+const catalogDescription =
+  projects.length > 0
+    ? `Catálogo completo de proyectos de ${site.name}: ${projects.map((p) => p.title).join(', ')}.`
+    : site.description;
+const githubHost = site.github.replace(/^https?:\/\//, '');
 ---
 
 <PortfolioLayout
   bundle={bundle}
-  title={`Proyectos de Software, IA n8n y CloudOps | ${site.name}`}
-  description="Catálogo completo de proyectos reales de Jeison Molina: Marketify, CoreCredential, Guamal Villa MCJ, Kairós y homeserver IA con 19 contenedores y n8n."
+  title={`Proyectos | ${site.name}`}
+  description={catalogDescription}
   canonicalPath="/proyectos"
   activePage="projects"
-  preloadImage="/marketify-hero.webp"
+  preloadImage={firstProjectImg}
 >
   <section class="page-top">
     <div class="shell">
@@ -26,7 +32,7 @@ const initialAgent = agents[0];
         <div>
           <h1 class="page-title">Proyectos publicados</h1>
           <p class="section-lead section-lead--spaced">
-            Aplicaciones, automatizaciones e infraestructura real en github.com/jeisonMolina21.
+            Proyectos y automatizaciones publicados en {githubHost}.
           </p>
         </div>
 
@@ -156,14 +162,14 @@ const initialAgent = agents[0];
     <section id="arquitectura" class="section-block">
       <div class="shell">
         <div class="section-head" data-reveal>
-          <h2 class="section-title">Arquitectura n8n y homeserver local</h2>
+          <h2 class="section-title">Arquitectura y automatización</h2>
           <p class="section-lead">
-            Flujos y servicios desplegados con Docker Compose, PostgreSQL, Ollama CPU y Cloudflare Tunnel.
+            Flujos y servicios activos registrados en la base de datos.
           </p>
           <p id="workbench-source-status" class="workbench-source-line">
             {source === 'api'
               ? `Datos en vivo desde PostgreSQL · ${agents.length} flujos`
-              : `Respaldo sincronizado · ${agents.length} flujos`}
+              : 'Sin conexión a PostgreSQL'}
           </p>
         </div>
 
@@ -258,7 +264,7 @@ const initialAgent = agents[0];
       <div class="section-head" data-reveal>
         <h2 class="section-title">Índice de repositorios</h2>
         <p class="section-lead">
-          Repositorios públicos agrupados por proyecto en github.com/jeisonMolina21.
+          Repositorios públicos agrupados por proyecto en {githubHost}.
         </p>
       </div>
 

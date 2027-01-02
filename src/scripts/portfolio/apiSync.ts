@@ -96,16 +96,21 @@ function syncReposDom(bundle: PortfolioBundle): void {
   });
 }
 
+function syncProfileDom(bundle: PortfolioBundle): void {
+  const bioEl = qs<HTMLElement>('#hero-bio');
+  if (bioEl && bundle.site.bio) bioEl.textContent = bundle.site.bio;
+}
+
 /**
  * Actualiza la etiqueta de origen en el banco de arquitectura del homeserver.
  */
-function syncSourceStatus(source: 'api' | 'fallback', agentCount: number): void {
+function syncSourceStatus(source: 'api' | 'empty', agentCount: number): void {
   const el = qs<HTMLElement>('#workbench-source-status');
   if (!el) return;
   el.textContent =
     source === 'api'
       ? `Datos en vivo desde PostgreSQL · ${agentCount} flujos`
-      : `Respaldo sincronizado · ${agentCount} flujos`;
+      : 'Sin conexión a PostgreSQL';
 }
 
 /**
@@ -131,6 +136,7 @@ export async function syncPortfolioFromApi(signal: AbortSignal): Promise<void> {
 
     const fresh = adaptPortfolioResponse(json);
     setStore(fresh);
+    syncProfileDom(fresh);
     syncMetricsDom(fresh);
     syncTimelineDom('#experience-list', fresh.experience);
     syncTimelineDom('#education-list', fresh.education);
